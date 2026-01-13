@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalender Alam & Pranata Mangsa</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        color: white;
+        transition: background 1s ease;
+    }
+
+    /* Container Utama */
+    .card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px); /* Efek kaca */
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        text-align: center;
+        width: 350px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Tipografi */
+    h1 { margin: 0; font-size: 80px; font-weight: 700; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+    h2 { margin: 0; font-size: 24px; text-transform: uppercase; letter-spacing: 2px; }
+    h3 { margin: 10px 0 0 0; font-size: 18px; font-weight: 400; opacity: 0.9; }
+    
+    .season-badge {
+        display: inline-block;
+        padding: 5px 15px;
+        border-radius: 20px;
+        background: rgba(0,0,0,0.2);
+        margin-top: 15px;
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    /* Bagian Pranata Mangsa */
+    .mangsa-container {
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255,255,255,0.3);
+    }
+    
+    .mangsa-title { font-size: 20px; font-weight: bold; color: #fff; margin-bottom: 5px; }
+    .mangsa-desc { font-size: 14px; font-style: italic; line-height: 1.4; opacity: 0.9; }
+
+    /* Tema Musim (Diatur via JS) */
+    body.rainy { background: linear-gradient(135deg, #1e3c72, #2a5298); }
+    body.dry { background: linear-gradient(135deg, #FF512F, #DD2476); }
+
+</style>
+</head>
+<body>
+
+<div class="card">
+    <h2 id="month">Bulan</h2>
+    <h1 id="date">00</h1>
+    <h3 id="year">Tahun</h3>
+
+    <div id="season" class="season-badge">...</div>
+
+    <div class="mangsa-container">
+        <div id="mangsa-name" class="mangsa-title">Mendeteksi Alam...</div>
+        <div id="mangsa-desc" class="mangsa-desc">...</div>
+    </div>
+</div>
+
+<script>
+    // 1. Setup Tanggal
+    const date = new Date();
+    const day = date.getDate();
+    const monthIndex = date.getMonth(); // 0 = Jan, 11 = Des
+    const monthReal = monthIndex + 1;   // 1 = Jan, 12 = Des (Untuk logika if)
+    const year = date.getFullYear();
+
+    const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+    // Update Tampilan Utama
+    document.getElementById("date").innerText = day;
+    document.getElementById("month").innerText = monthNames[monthIndex];
+    document.getElementById("year").innerText = year;
+
+    // 2. Logika Musim (Visual Background)
+    // Hujan: Oktober (10) - Maret (3) | Kemarau: April (4) - September (9)
+    const body = document.body;
+    const seasonBadge = document.getElementById("season");
+
+    if (monthReal >= 4 && monthReal <= 9) {
+        body.classList.add("dry");
+        seasonBadge.innerText = "☀️ Musim Kemarau";
+    } else {
+        body.classList.add("rainy");
+        seasonBadge.innerText = "🌧️ Musim Hujan";
+    }
+
+    // 3. Logika Pranata Mangsa (Konversi dari Python)
+    function cekPranataMangsa(d, m) {
+        if ((m == 6 && d >= 23) || (m == 7) || (m == 8 && d <= 2)) 
+            return ["Kasa (Kesatu)", "🍂 Daun-daun berguguran, masa pembibitan."];
+        if ((m == 8 && d >= 3) || (m == 8 && d <= 25)) 
+            return ["Karo (Kedua)", "🌱 Tanah merekah, pohon randu bertunas."];
+        if ((m == 8 && d >= 26) || (m == 9 && d <= 18)) 
+            return ["Katiga (Ketiga)", "🌾 Panen palawija, tidak ada hujan."];
+        if ((m == 9 && d >= 19) || (m == 10 && d <= 13)) 
+            return ["Kapat (Keempat)", "💧 Mata air mulai kering, kapuk randu berbuah."];
+        if ((m == 10 && d >= 14) || (m == 11 && d <= 9)) 
+            return ["Kalima (Kelima)", "🌧️ Mulai turun hujan, perbaikan saluran air."];
+        if ((m == 11 && d >= 10) || (m == 12 && d <= 22)) 
+            return ["Kanem (Keenam)", "🍇 Hujan deras, musim buah-buahan."];
+        if ((m == 12 && d >= 23) || (m == 1) || (m == 2 && d <= 3)) 
+            return ["Kapitu (Ketujuh)", "🌊 Rawan banjir/badai, petani mulai tandur."];
+        if ((m == 2 && d >= 4) || (m == 3 && d <= 1)) 
+            return ["Kawolu (Kedelapan)", "🐛 Padi mulai hijau, banyak ulat."];
+        if ((m == 3 && d >= 2) || (m == 3 && d <= 26)) 
+            return ["Kasanga (Kesembilan)", "🦗 Bunyi garengpung, padi berbunga."];
+        if ((m == 3 && d >= 27) || (m == 4 && d <= 19)) 
+            return ["Kadasa (Kesepuluh)", "🐦 Padi menguning, burung bersarang."];
+        if ((m == 4 && d >= 20) || (m == 5 && d <= 12)) 
+            return ["Desta (Kesebelas)", "🚜 Masa panen raya padi."];
+        
+        return ["Sada (Keduabelas)", "❄️ Suhu dingin, air surut."];
+    }
+
+    // Jalankan Fungsi Pranata Mangsa
+    const [namaMangsa, deskripsiMangsa] = cekPranataMangsa(day, monthReal);
+    
+    document.getElementById("mangsa-name").innerText = "Mangsa: " + namaMangsa;
+    document.getElementById("mangsa-desc").innerText = deskripsiMangsa;
+
+</script>
+
+</body>
+</html>
